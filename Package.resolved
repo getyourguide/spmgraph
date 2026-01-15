@@ -1,15 +1,6 @@
 {
-  "originHash" : "51e001ab8cf9c6951512310bb29fc17f717f42f256333e9817242c0d7776a55a",
+  "originHash" : "471dea88eccd75879324656e07e67645637f0deb6627272f574c4076a5e24706",
   "pins" : [
-    {
-      "identity" : "filemonitor",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/aus-der-Technik/FileMonitor",
-      "state" : {
-        "branch" : "1.2.0",
-        "revision" : "ef22f1487d07fbff0a7a5f743d42611bfd03b5e8"
-      }
-    },
     {
       "identity" : "graphviz",
       "kind" : "remoteSourceControl",

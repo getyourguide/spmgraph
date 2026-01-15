@@ -44,10 +44,6 @@ let package = Package(
       url: "https://github.com/apple/swift-package-manager",
       revision: "swift-6.2-RELEASE"
     ),
-    .package(
-      url: "https://github.com/aus-der-Technik/FileMonitor",
-      revision: "1.2.0"
-    ),
   ],
   targets: [
     // MARK: - Functionality
@@ -93,10 +89,6 @@ let package = Package(
       name: "SPMGraphConfigSetup",
       dependencies: [
         .target(name: "Core"),
-        .product(
-          name: "FileMonitor",
-          package: "FileMonitor"
-        ),
       ],
       resources: [
         .copy("Resources")
@@ -163,6 +155,15 @@ let package = Package(
       dependencies: [
         .target(name: "SPMGraphExecutable"),
         .target(name: "FixtureSupport"),
+      ],
+      swiftSettings: [
+        .enableExperimentalFeature("StrictConcurrency")
+      ]
+    ),
+    .testTarget(
+      name: "SPMGraphConfigSetupTests",
+      dependencies: [
+        .target(name: "SPMGraphConfigSetup"),
       ],
       swiftSettings: [
         .enableExperimentalFeature("StrictConcurrency")
