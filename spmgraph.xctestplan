@@ -53,12 +53,18 @@
     {
       "target" : {
         "containerPath" : "container:",
+        "identifier" : "SPMGraphConfigSetupTests",
+        "name" : "SPMGraphConfigSetupTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:",
         "identifier" : "SPMGraphExecutableTests",
         "name" : "SPMGraphExecutableTests"
       }
     },
     {
-      "parallelizable" : false,
       "target" : {
         "containerPath" : "container:",
         "identifier" : "SPMGraphDescriptionInterfaceTests",

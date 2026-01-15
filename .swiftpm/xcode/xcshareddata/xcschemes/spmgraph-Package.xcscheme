@@ -172,6 +172,16 @@
                ReferencedContainer = "container:">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "SPMGraphConfigSetupTests"
+               BuildableName = "SPMGraphConfigSetupTests"
+               BlueprintName = "SPMGraphConfigSetupTests"
+               ReferencedContainer = "container:">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

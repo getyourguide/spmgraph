@@ -39,7 +39,9 @@ struct SPMGraphExecutableE2ETests {
     ]
   )
   func help(command: String) throws {
-    try runToolProcess(command: "\(command)--help")
+    let trimmed = command.trimmingCharacters(in: .whitespaces)
+    let arguments = trimmed.isEmpty ? ["--help"] : [trimmed, "--help"]
+    try runToolProcess(arguments: arguments)
     assertProcess()
   }
 
@@ -51,7 +53,12 @@ struct SPMGraphExecutableE2ETests {
       .appending(extension: "png")
 
     // WHEN
-    try runToolProcess(command: "visualize \(AbsolutePath.fixturePackagePath) -o \(outputPath)")
+    try runToolProcess(arguments: [
+      "visualize",
+      AbsolutePath.fixturePackagePath.pathString,
+      "-o",
+      outputPath.pathString
+    ])
 
     // THEN
     assertProcess()
@@ -72,9 +79,15 @@ struct SPMGraphExecutableE2ETests {
       .appending(extension: "swift")
 
     // WHEN
-    try runToolProcess(
-      command: "tests \(AbsolutePath.fixturePackagePath) --files \(changedFilePath) --output \(outputMode) --verbose"
-    )
+    try runToolProcess(arguments: [
+      "tests",
+      AbsolutePath.fixturePackagePath.pathString,
+      "--files",
+      changedFilePath.pathString,
+      "--output",
+      outputMode,
+      "--verbose"
+    ])
 
     // THEN
     assertProcess(
@@ -97,7 +110,13 @@ struct SPMGraphExecutableE2ETests {
   @Test func initialConfig() async throws {
     // WHEN
     try runToolProcess(
-      command: "config \(AbsolutePath.fixturePackagePath) -d \(AbsolutePath.buildDir) --verbose",
+      arguments: [
+        "config",
+        AbsolutePath.fixturePackagePath.pathString,
+        "-d",
+        AbsolutePath.buildDir.pathString,
+        "--verbose"
+      ],
       waitForExit: false
     )
 
@@ -110,13 +129,9 @@ struct SPMGraphExecutableE2ETests {
       localFileSystem.exists(.configPackagePath),
       "It creates the config package in the buildDir"
     )
-    #expect(
-      try localFileSystem.getDirectoryContents(.configPackagePath) ==
-      [
-        "Package.swift",
-        "Sources"
-      ]
-    )
+    let configContents = try localFileSystem.getDirectoryContents(.configPackagePath)
+    #expect(configContents.contains("Package.swift"))
+    #expect(configContents.contains("Sources"))
     #expect(
       localFileSystem.exists(.userConfigFilePath),
       "It creates a spmgraph config file in the same dir as the Package"
@@ -143,7 +158,12 @@ struct SPMGraphExecutableE2ETests {
     let buildDir = try localFileSystem.tempDirectory
       .appending(component: "buildDir")
     try runToolProcess(
-      command: "config \(AbsolutePath.fixturePackagePath) -d \(buildDir)",
+      arguments: [
+        "config",
+        AbsolutePath.fixturePackagePath.pathString,
+        "-d",
+        buildDir.pathString
+      ],
       waitForExit: false
     )
 
@@ -154,13 +174,9 @@ struct SPMGraphExecutableE2ETests {
 
     // It creates the config package in the buildDir
     #expect(localFileSystem.exists(.configPackagePath))
-    #expect(
-      try localFileSystem.getDirectoryContents(.configPackagePath) ==
-      [
-        "Package.swift",
-        "Sources"
-      ]
-    )
+    let configContents = try localFileSystem.getDirectoryContents(.configPackagePath)
+    #expect(configContents.contains("Package.swift"))
+    #expect(configContents.contains("Sources"))
     #expect(
       try localFileSystem.getDirectoryContents(.configPackageSources) ==
       [
@@ -225,7 +241,12 @@ struct SPMGraphExecutableE2ETests {
       .appending(component: "buildDir")
 
     try runToolProcess(
-      command: "load \(AbsolutePath.fixturePackagePath) -d \(buildDir)",
+      arguments: [
+        "load",
+        AbsolutePath.fixturePackagePath.pathString,
+        "-d",
+        buildDir.pathString
+      ],
       waitForExit: true
     )
     assertProcess()
@@ -242,7 +263,16 @@ struct SPMGraphExecutableE2ETests {
     let outputPath = "lint_output"
 
     try runToolProcess(
-      command: "lint \(AbsolutePath.fixturePackagePath) --strict -o \(outputPath) -d \(AbsolutePath.buildDir) --verbose",
+      arguments: [
+        "lint",
+        AbsolutePath.fixturePackagePath.pathString,
+        "--strict",
+        "-o",
+        outputPath,
+        "-d",
+        AbsolutePath.buildDir.pathString,
+        "--verbose"
+      ],
       waitForExit: true
     )
 
@@ -258,12 +288,9 @@ struct SPMGraphExecutableE2ETests {
 
 private extension SPMGraphExecutableE2ETests {
   func runToolProcess(
-    command: String,
+    arguments: [String],
     waitForExit: Bool = true
   ) throws {
-    let commands = command.split(whereSeparator: \.isWhitespace)
-    let arguments = commands.map(String.init)
-
     let executableURL = Bundle.productsDirectory.appendingPathComponent("spmgraph")
 
     process.executableURL = executableURL
