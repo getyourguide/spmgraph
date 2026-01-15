@@ -18,7 +18,6 @@
 
 import Basics
 import Core
-import FileMonitor
 import Foundation
 
 // MARK: - Input & Error
@@ -133,8 +132,9 @@ private extension SPMGraphLoad {
         )
       }
 
+      let templatePath = dynamicLoadingTemplateURL.path
       let dynamicLoadingTemplateFile = try AbsolutePath(
-        validating: dynamicLoadingTemplateURL.path()
+        validating: templatePath.removingPercentEncoding ?? templatePath
       )
       // Copy the template DoNotEdit_DynamicLoading.swift file into the edit package
       try localFileSystem.copy(

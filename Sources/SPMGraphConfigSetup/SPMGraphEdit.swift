@@ -18,7 +18,6 @@
 
 import Basics
 import Core
-import FileMonitor
 import Foundation
 
 // MARK: - Input & Error
@@ -164,7 +163,10 @@ private extension SPMGraphEdit {
     spmPackageDirectory: AbsolutePath
   ) throws(SPMGraphEditError) {
     do {
-      let templateConfigFile = try AbsolutePath(validating: templateConfigFileURL.path())
+      let templateConfigPath = templateConfigFileURL.path
+      let templateConfigFile = try AbsolutePath(
+        validating: templateConfigPath.removingPercentEncoding ?? templateConfigPath
+      )
       let configFileDestination = editPackageSourcesDirectory.appending("SPMGraphConfig.swift")
 
       // Check if the user already has a `SPMGraphConfig.swift` in the same directory as their Package.swift
@@ -199,8 +201,9 @@ private extension SPMGraphEdit {
 
   func copyTemplatePackageDotSwift(templatePackageDotSwiftFileURL: URL) throws(SPMGraphEditError) {
     do {
+      let templatePackagePath = templatePackageDotSwiftFileURL.path
       let templatePackageDotSwiftFile = try AbsolutePath(
-        validating: templatePackageDotSwiftFileURL.path()
+        validating: templatePackagePath.removingPercentEncoding ?? templatePackagePath
       )
       let packageDotSwiftDestinationPath = editPackageDirectory.appending(
         component: "Package.swift"
@@ -251,13 +254,14 @@ private extension SPMGraphEdit {
         switch event {
         case .changed(let file):
           // Skip if the file is under an editing state
-          guard !file.path().contains("~") else {
+          let filePath = file.path
+          guard !filePath.contains("~") else {
             break
           }
 
           let fileContents =
             try localFileSystem
-            .readFileContents(try AbsolutePath(validating: file.absoluteString))
+            .readFileContents(try AbsolutePath(validating: filePath))
           try fileContents.withData { data in
             try localFileSystem.withLock(on: TSCAbsolutePath(userConfigFile)) {
               try localFileSystem.writeIfChanged(
@@ -268,7 +272,7 @@ private extension SPMGraphEdit {
           }
 
           if verbose {
-            print("Detected an update on the editing SPMGraphConfig.swift file at \(file.path)")
+            print("Detected an update on the editing SPMGraphConfig.swift file at \(filePath)")
           }
         case .added, .deleted:
           break
@@ -279,5 +283,3 @@ private extension SPMGraphEdit {
     }
   }
 }
-
-extension FileChange: @retroactive @unchecked Sendable {}
